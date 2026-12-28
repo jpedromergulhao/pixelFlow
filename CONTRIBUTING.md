@@ -1,53 +1,59 @@
 # Contributing to PixelFlow
 
-Thank you for your interest in contributing to PixelFlow! This document details the project's architecture and the required workflow to run the environment locally.
+Thank you for your interest in contributing to PixelFlow! This guide explains how the repository is organized, how to build it locally, and how to submit changes.
 
 ## Repository Architecture
 
-This project uses a **Monorepo** pattern with **NPM Workspaces**. All code is consolidated in a single repository but published to NPM as three independent scoped packages (`@jpmergulhao/pixelflow-*`).
+PixelFlow uses **npm workspaces** to manage four packages in a single monorepo. Each package is published separately on npm under the `@jpmergulhao` scope.
 
-The project adopts a hybrid build approach to extract maximum performance from each package:
-- **`packages/client`**: Uses `tsup` to bundle Vanilla JS functions and React components into `ESM` and `CJS` formats.
-- **`packages/server`**: Uses `tsup` to bundle Node.js routines and CAPI communication.
-- **`packages/types`**: Strictly uses `tsc` (the official TypeScript Compiler) with the `emitDeclarationOnly` flag to generate `.d.ts` contracts without emitting JavaScript. This serves as the universal source of truth for both Frontend and Backend.
+- **`packages/client`** (`@jpmergulhao/pixelflow-client`) initializes browser tracking scripts and sends client-side events. It includes a Next.js initializer and uses `tsup` to produce ESM and CommonJS bundles.
+- **`packages/react`** (`@jpmergulhao/pixelflow-react`) provides `PixelFlowProvider` and the `usePixelFlow` hook. These bindings let React components share consent settings and the list of active platforms across tracking calls.
+- **`packages/server`** (`@jpmergulhao/pixelflow-server`) handles server-side event delivery to conversion APIs and hashes user identifiers where required. It uses `tsup` to bundle the server code.
+- **`packages/types`** (`@jpmergulhao/pixelflow-types`) defines the TypeScript contracts shared across the other packages. It uses `tsc` with `emitDeclarationOnly` to generate `.d.ts` files without emitting JavaScript.
 
 ## Local Environment Setup
 
-1. **Clone the repository:**
+1. **Clone the repository.**
+
    ```bash
-   git clone https://github.com/jpmergulhao/pixelflow.git
-   cd pixelflow
+   git clone https://github.com/jpedromergulhao/pixelFlow.git
+   cd pixelFlow
    ```
 
-2. **Root Installation (Mandatory):**
-   Due to the use of Workspaces, you must ALWAYS run the installation at the root of the project. Never run `npm install` inside individual package folders.
+2. **Install dependencies from the repository root.**
+
+   Run the following command once at the root so npm can install dependencies and link the workspaces. Do not run it separately inside each package directory.
+
    ```bash
    npm install
    ```
 
-3. **Building the project:**
-   To test if your changes break the code, run the orchestrated build command at the root. It will compile all three packages in the correct order:
+3. **Build the project.**
+
+   From the repository root, run the workspace build scripts for all four packages.
+
    ```bash
    npm run build
    ```
 
 ## Commit Convention
 
-We strictly follow the [Conventional Commits](https://www.conventionalcommits.org/) specification. This leads to more readable messages that are easy to follow when looking through the project history.
+We follow the [Conventional Commits](https://www.conventionalcommits.org/) specification to keep the project history easy to navigate.
 
-Each commit message consists of a type, a scope (optional), and a subject:
-`<type>(<scope>): <subject>`
+Use the format `<type>(<scope>): <subject>`. The scope is optional.
 
-**Allowed Types:**
-- `feat`: A new feature (e.g., adding a new tracking event)
-- `fix`: A bug fix (e.g., resolving a payload issue)
-- `docs`: Documentation only changes (e.g., updating the README)
-- `style`: Changes that do not affect the meaning of the code (formatting, missing semi-colons, etc.)
-- `refactor`: A code change that neither fixes a bug nor adds a feature (e.g., performance optimizations)
-- `test`: Adding missing tests or correcting existing tests
-- `chore`: Changes to the build process or auxiliary tools and libraries (e.g., updating dependencies)
+**Allowed types**
 
-**Examples:**
+- `feat`: Add a feature, such as a new tracking event.
+- `fix`: Correct a bug, such as a payload mapping error.
+- `docs`: Update documentation only.
+- `style`: Change formatting without affecting code behavior.
+- `refactor`: Restructure code without adding a feature or fixing a bug.
+- `test`: Add or correct tests.
+- `chore`: Update build tooling, dependencies, or repository metadata.
+
+**Examples**
+
 - `feat(client): add trackRemoveFromCart event`
 - `fix(types): enforce Currency type on BaseCommerceEvent`
 - `docs: update setup instructions in README`
@@ -55,5 +61,5 @@ Each commit message consists of a type, a scope (optional), and a subject:
 ## Pull Request (PR) Guidelines
 
 - Create a branch from `main` using the format `feature/feature-name`, `fix/bug-name`, or `docs/doc-name`.
-- Keep the scope of the PR focused. If you add a new tracking platform, include its types in the `types` package and its logic in the `client` or `server` package within the same PR.
-- Ensure there are no typing or compilation errors by running `npm run build` locally before pushing.
+- Keep each pull request focused. When adding a tracking platform, include its shared types in `packages/types` and its implementation in `packages/client`, `packages/server`, or both. Update `packages/react` in the same PR if the React bindings need to change.
+- Run `npm run build` from the repository root before pushing and resolve any type or compilation errors.
